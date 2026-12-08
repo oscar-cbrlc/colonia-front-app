@@ -332,6 +332,8 @@ class TeamViewModel extends ChangeNotifier {
     _state = LoadingState.loading;
     notifyListeners();
     try {
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
       await _authRepository.fetchCurrentUser();
       await _init();
     } catch (e) {

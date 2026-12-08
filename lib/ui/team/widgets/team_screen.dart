@@ -99,66 +99,79 @@ class _NoTeamView extends StatelessWidget {
     final locale = AppLocalizations.of(context)!;
     final sentRequestsCount = viewModel.userMadeRequests.length;
 
-    return Container(
-      color: AppTheme.darkBackground,
-      child: Center(
-        child: Padding(
-          padding: const EdgeInsets.all(24.0),
-          child: Column(
-            mainAxisAlignment: MainAxisAlignment.center,
-            children: [
-              const Icon(Icons.group_off, size: 80, color: Colors.white24),
-              const SizedBox(height: 24),
-              Text(
-                locale.youNotHaveTeam.toUpperCase(),
-                style: const TextStyle(
-                  color: Colors.white70,
-                  fontSize: 20,
-                  fontWeight: FontWeight.bold,
-                  fontFamily: 'Oswald',
-                ),
+    return Scaffold(
+      backgroundColor: AppTheme.darkBackground,
+      body: SafeArea(
+        child: RefreshIndicator(
+          onRefresh: () async {
+            await viewModel.refresh();
+          },
+          color: AppTheme.secondaryColor,
+          child: SingleChildScrollView(
+            physics: const AlwaysScrollableScrollPhysics(),
+            child: Container(
+              constraints: BoxConstraints(
+                minHeight: MediaQuery.of(context).size.height - 120,
               ),
-              const SizedBox(height: 48),
-              SizedBox(
-                width: double.infinity,
-                child: ElevatedButton(
-                  onPressed: () => _showCreateTeamSheet(context, viewModel),
-                  style: ElevatedButton.styleFrom(
-                    backgroundColor: AppTheme.primaryColor,
-                    foregroundColor: Colors.black,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
+              alignment: Alignment.center,
+              padding: const EdgeInsets.all(24.0),
+              child: Column(
+                mainAxisAlignment: MainAxisAlignment.center,
+                children: [
+                  const Icon(Icons.group_off, size: 80, color: Colors.white24),
+                  const SizedBox(height: 24),
+                  Text(
+                    locale.youNotHaveTeam.toUpperCase(),
+                    style: const TextStyle(
+                      color: Colors.white70,
+                      fontSize: 20,
+                      fontWeight: FontWeight.bold,
+                      fontFamily: 'Oswald',
+                    ),
                   ),
-                  child: Text(locale.createTeam.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
+                  const SizedBox(height: 48),
+                  SizedBox(
+                    width: double.infinity,
+                    child: ElevatedButton(
+                      onPressed: () => _showCreateTeamSheet(context, viewModel),
+                      style: ElevatedButton.styleFrom(
+                        backgroundColor: AppTheme.primaryColor,
+                        foregroundColor: Colors.black,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: Text(locale.createTeam.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  const SizedBox(height: 16),
+                  SizedBox(
+                    width: double.infinity,
+                    child: OutlinedButton(
+                      onPressed: () => _showExploreTeamsSheet(context, viewModel),
+                      style: OutlinedButton.styleFrom(
+                        side: const BorderSide(color: AppTheme.primaryColor),
+                        foregroundColor: AppTheme.primaryColor,
+                        padding: const EdgeInsets.symmetric(vertical: 16),
+                      ),
+                      child: Text(locale.joinATeam.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold)),
+                    ),
+                  ),
+                  if (sentRequestsCount > 0) ...[
+                    const SizedBox(height: 32),
+                    TextButton.icon(
+                      onPressed: () => TeamScreen.showSentRequestsSheet(context, viewModel),
+                      icon: Badge(
+                        label: Text("$sentRequestsCount"),
+                        backgroundColor: AppTheme.secondaryColor,
+                        textColor: Colors.black,
+                        child: const Icon(Icons.send_outlined),
+                      ),
+                      label: Text(locale.viewSentRequests),
+                      style: TextButton.styleFrom(foregroundColor: Colors.white70),
+                    ),
+                  ],
+                ],
               ),
-              const SizedBox(height: 16),
-              SizedBox(
-                width: double.infinity,
-                child: OutlinedButton(
-                  onPressed: () => _showExploreTeamsSheet(context, viewModel),
-                  style: OutlinedButton.styleFrom(
-                    side: const BorderSide(color: AppTheme.primaryColor),
-                    foregroundColor: AppTheme.primaryColor,
-                    padding: const EdgeInsets.symmetric(vertical: 16),
-                  ),
-                  child: Text(locale.joinATeam.toUpperCase(), style: const TextStyle(fontWeight: FontWeight.bold)),
-                ),
-              ),
-              if (sentRequestsCount > 0) ...[
-                const SizedBox(height: 32),
-                TextButton.icon(
-                  onPressed: () => TeamScreen.showSentRequestsSheet(context, viewModel),
-                  icon: Badge(
-                    label: Text("$sentRequestsCount"),
-                    backgroundColor: AppTheme.secondaryColor,
-                    textColor: Colors.black,
-                    child: const Icon(Icons.send_outlined),
-                  ),
-                  label: Text(locale.viewSentRequests),
-                  style: TextButton.styleFrom(foregroundColor: Colors.white70),
-                ),
-              ],
-            ],
+            ),
           ),
         ),
       ),
@@ -219,6 +232,9 @@ class _TeamDetailsView extends StatelessWidget {
           team: team,
           members: viewModel.teamMembers,
           showBackButton: false,
+          onRefresh: () async {
+            await viewModel.refresh();
+          },
           appBarActions: [
             if (isLeader)
               IconButton(
@@ -1036,25 +1052,43 @@ class _ExploreTeamsSheetState extends State<_ExploreTeamsSheet> {
           Expanded(
             child: _isLoading
                 ? const LoadingWidget()
-                : displayTeams.isEmpty
-                    ? Center(child: Text(locale.noColoniesFound, style: const TextStyle(color: Colors.white54)))
-                    : ListView.builder(
-                        itemCount: displayTeams.length,
-                        itemBuilder: (context, index) {
-                          final team = displayTeams[index];
-                          return _TeamListItem(
-                            index: _isAscending? displayTeams.length-index : index+1,
-                            team: team,
-                            onTap: () {
-                              Navigator.pushNamed(
-                                context,
-                                AppRouter.colonyDetails,
-                                arguments: {'teamId': team.id},
+                : RefreshIndicator(
+                    onRefresh: _loadTeams,
+                    color: AppTheme.secondaryColor,
+                    child: displayTeams.isEmpty
+                        ? ListView(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            children: [
+                              SizedBox(
+                                height: 200,
+                                child: Center(
+                                  child: Text(
+                                    locale.noColoniesFound,
+                                    style: const TextStyle(color: Colors.white54),
+                                  ),
+                                ),
+                              ),
+                            ],
+                          )
+                        : ListView.builder(
+                            physics: const AlwaysScrollableScrollPhysics(),
+                            itemCount: displayTeams.length,
+                            itemBuilder: (context, index) {
+                              final team = displayTeams[index];
+                              return _TeamListItem(
+                                index: _isAscending ? displayTeams.length - index : index + 1,
+                                team: team,
+                                onTap: () {
+                                  Navigator.pushNamed(
+                                    context,
+                                    AppRouter.colonyDetails,
+                                    arguments: {'teamId': team.id},
+                                  );
+                                },
                               );
                             },
-                          );
-                        },
-                      ),
+                          ),
+                  ),
           ),
         ],
       ),

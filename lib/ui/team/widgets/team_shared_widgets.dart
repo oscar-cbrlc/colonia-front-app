@@ -31,7 +31,7 @@ String _getFormattedThumbnailUrl(String url) {
   if (url.isEmpty) return url;
   final uri = Uri.tryParse(url);
   if (uri == null) return url;
-  final cacheBuster = DateTime.now().millisecondsSinceEpoch ~/ 60000;
+  final cacheBuster = DateTime.now().millisecondsSinceEpoch ~/ 10000;
   final queryParams = Map<String, String>.from(uri.queryParameters);
   queryParams['t'] = cacheBuster.toString();
   return uri.replace(queryParameters: queryParams).toString();
@@ -53,7 +53,9 @@ class MemberCard extends StatelessWidget {
 
     final currentUser = AuthRepository.instance.currentUser;
     final isCurrentUser = currentUser != null && currentUser.id == member.userId;
-    final avatar = isCurrentUser ? currentUser.avatar : member.avatar;
+    final String? thumbnailUrl = isCurrentUser
+        ? (currentUser.avatar?.thumbnailUrl ?? member.avatar?.thumbnailUrl ?? member.userThumbnail)
+        : (member.avatar?.thumbnailUrl ?? member.userThumbnail);
 
     return GestureDetector(
       onTap: onTap,
@@ -87,9 +89,9 @@ class MemberCard extends StatelessWidget {
                   ),
                   child: ClipRRect(
                     borderRadius: BorderRadius.circular(8),
-                    child: avatar?.thumbnailUrl != null
+                    child: thumbnailUrl != null && thumbnailUrl.isNotEmpty
                         ? Image.network(
-                            _getFormattedThumbnailUrl(avatar!.thumbnailUrl!),
+                            _getFormattedThumbnailUrl(thumbnailUrl),
                             width: avatarSize * 2,
                             height: avatarSize * 2,
                             fit: BoxFit.cover,
@@ -171,6 +173,7 @@ class TeamDetailsBody extends StatelessWidget {
   final Function(TeamMemberSummary)? onMemberTap;
   final bool showBackButton;
   final VoidCallback? onBackPressed;
+  final Future<void> Function()? onRefresh;
 
   const TeamDetailsBody({
     super.key, 
@@ -182,6 +185,7 @@ class TeamDetailsBody extends StatelessWidget {
     this.onMemberTap,
     this.showBackButton = false,
     this.onBackPressed,
+    this.onRefresh,
   });
 
   @override
@@ -194,7 +198,8 @@ class TeamDetailsBody extends StatelessWidget {
 
     final teamColor = Color(team.color);
 
-    return CustomScrollView(
+    Widget content = CustomScrollView(
+      physics: const AlwaysScrollableScrollPhysics(),
       slivers: [
         SliverToBoxAdapter(
           child: Padding(
@@ -525,6 +530,16 @@ class TeamDetailsBody extends StatelessWidget {
         const SliverPadding(padding: EdgeInsets.only(bottom: 100)),
       ],
     );
+
+    if (onRefresh != null) {
+      return RefreshIndicator(
+        onRefresh: onRefresh!,
+        color: AppTheme.secondaryColor,
+        child: content,
+      );
+    }
+
+    return content;
   }
 }
 
