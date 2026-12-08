@@ -103,7 +103,7 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
         return Stack(
           children: [
             mapbox.MapWidget(
-              key: const ValueKey("map_screen_mapbox"),
+              key: ValueKey("map_screen_mapbox_${widget.viewModel.avatarVersion}"),
               styleUri: mapbox.MapboxStyles.STANDARD,
               onMapCreated: widget.viewModel.onMapCreated,
           onStyleLoadedListener: (data) {
@@ -272,6 +272,9 @@ class _MapScreenState extends State<MapScreen> with AutomaticKeepAliveClientMixi
                 onCenterOnUser: widget.viewModel.toggleFollowUser,
                 onToggleShowPoints: widget.viewModel.toggleShowPoints,
                 onResetNorth: widget.viewModel.resetNorth,
+                onReloadMap: () async {
+                  await widget.viewModel.reloadMapData();
+                },
               ),
             ),
           ),

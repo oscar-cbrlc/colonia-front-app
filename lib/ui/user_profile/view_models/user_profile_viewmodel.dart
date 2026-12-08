@@ -162,6 +162,9 @@ class UserProfileViewModel extends ChangeNotifier {
       final updatedUser = await AuthRepository.instance.fetchCurrentUser();
       _user = updatedUser;
 
+      PaintingBinding.instance.imageCache.clear();
+      PaintingBinding.instance.imageCache.clearLiveImages();
+
       _isLoading = false;
       notifyListeners();
       return true;
@@ -189,10 +192,13 @@ class UserProfileViewModel extends ChangeNotifier {
       );
 
       final updatedUser = _user.copyWith(avatar: updatedAvatar);
-      await AuthRepository.instance.updateCurrentUser(updatedUser);
       _user = updatedUser;
 
-      await saveMergedModelLocally(baseColor: updatedAvatar.color != null ? Color(updatedAvatar.color!) : null);
+      await saveMergedModelLocally(
+        avatar: updatedAvatar,
+        baseColor: updatedAvatar.color != null ? Color(updatedAvatar.color!) : null,
+      );
+      await AuthRepository.instance.updateCurrentUser(updatedUser);
 
       _isLoading = false;
       notifyListeners();
@@ -211,9 +217,11 @@ class UserProfileViewModel extends ChangeNotifier {
     notifyListeners();
   }
 
-  Future<void> saveMergedModelLocally({Color? baseColor}) async {
-    final paths = await _avatarItemRepository.getEquippedModelPaths();
-    final color = baseColor ?? (_user.avatar?.color != null ? Color(_user.avatar!.color!) : null);
+  Future<void> saveMergedModelLocally({UserAvatar? avatar, Color? baseColor}) async {
+    final userAvatar = avatar ?? _user.avatar;
+    final paths = await _avatarItemRepository.getEquippedModelPaths(avatar: userAvatar);
+    final color = baseColor ?? (userAvatar?.color != null ? Color(userAvatar!.color!) : null);
     await _avatarItemRepository.saveMergedModelLocally(paths, baseColor: color);
+  }
   }
 }

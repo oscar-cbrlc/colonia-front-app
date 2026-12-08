@@ -704,10 +704,10 @@ class _EditAvatarBottomSheetState extends State<_EditAvatarBottomSheet> {
       listenable: vm,
       builder: (context, _) {
         final equippedIds = [
-          vm.user.avatar?.head,
-          vm.user.avatar?.neck,
-          vm.user.avatar?.body,
-          vm.user.avatar?.footwear,
+          _selectedHead,
+          _selectedNeck,
+          _selectedBody,
+          _selectedFootwear,
         ].whereType<int>().toSet();
 
         final selectionItems = vm.availableAvatarItems
@@ -920,7 +920,6 @@ class _EditAvatarBottomSheetState extends State<_EditAvatarBottomSheet> {
                                 });
 
                                 if (success) {
-                                  await vm.saveMergedModelLocally(baseColor: _selectedColor);
                                   ScaffoldMessenger.of(context).showSnackBar(
                                     SnackBar(
                                       content: Text(locale.avatarUpdatedSuccess),

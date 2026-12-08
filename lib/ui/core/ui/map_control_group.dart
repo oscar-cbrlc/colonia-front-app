@@ -10,6 +10,7 @@ class MapControlGroup extends StatelessWidget {
   final VoidCallback onCenterOnUser;
   final VoidCallback? onToggleShowPoints;
   final VoidCallback onResetNorth;
+  final VoidCallback? onReloadMap;
   final bool showPointsButton;
 
   const MapControlGroup({
@@ -21,6 +22,7 @@ class MapControlGroup extends StatelessWidget {
     required this.onCenterOnUser,
     this.onToggleShowPoints,
     required this.onResetNorth,
+    this.onReloadMap,
     this.showPointsButton = true,
   });
 
@@ -73,6 +75,19 @@ class MapControlGroup extends StatelessWidget {
                 onResetNorth();
               },
             ),
+
+            if (onReloadMap != null) ...[
+              const SizedBox(height: 8),
+              IndividualMapButton(
+                icon: Icons.sync_sharp,
+                iconColor: Colors.white,
+                borderColor: Colors.white.withAlpha(160),
+                onPressed: () {
+                  HapticFeedback.mediumImpact();
+                  onReloadMap!();
+                },
+              ),
+            ],
           ],
         );
       },

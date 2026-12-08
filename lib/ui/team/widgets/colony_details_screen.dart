@@ -100,6 +100,7 @@ class _ColonyDetailsScreenState extends State<ColonyDetailsScreen> {
           team: team,
           members: team.members ?? [],
           showBackButton: true,
+          onRefresh: _loadTeamDetails,
           bottomAction: !isMyTeam ? Column(
           mainAxisSize: MainAxisSize.min,
           children: [

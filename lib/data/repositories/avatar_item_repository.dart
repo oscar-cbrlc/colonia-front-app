@@ -30,8 +30,9 @@ class AvatarItemRepository extends ChangeNotifier {
   List<AvatarInventoryItem> get myInventory => List.unmodifiable(_myInventory);
   bool get isLoading => _isLoading;
 
-  Future<List<String>> getEquippedModelPaths() async {
-    final ids = AuthRepository.instance.currentUser?.avatar?.equippedModelIds ?? [];
+  Future<List<String>> getEquippedModelPaths({UserAvatar? avatar}) async {
+    final userAvatar = avatar ?? AuthRepository.instance.currentUser?.avatar;
+    final ids = userAvatar?.equippedModelIds ?? [];
     if (ids.isEmpty) return [];
 
     final storedModels = await getStoredItemModels();
@@ -103,12 +104,16 @@ class AvatarItemRepository extends ChangeNotifier {
     notifyListeners();
     try {
       final updateData = <String, dynamic>{};
-      if (head != null) updateData['avatar_head'] = head;
-      if (neck != null) updateData['avatar_neck'] = neck;
-      if (body != null) updateData['avatar_body'] = body;
-      if (footwear != null) updateData['avatar_footwear'] = footwear;
-      if (color != null) updateData['avatar_color'] = color;
-      if (thumbnailUrl != null) updateData['user_thumbnail'] = thumbnailUrl;
+      if (thumbnailUrl != null) {
+        updateData['user_thumbnail'] = thumbnailUrl;
+      }
+      if (head != null || neck != null || body != null || footwear != null || color != null || thumbnailUrl == null) {
+        updateData['avatar_head'] = head;
+        updateData['avatar_neck'] = neck;
+        updateData['avatar_body'] = body;
+        updateData['avatar_footwear'] = footwear;
+        if (color != null) updateData['avatar_color'] = color;
+      }
 
       final response = await _avatarService.updateAvatar(updateData);
       if (response.statusCode == 200) {
@@ -217,10 +222,11 @@ class AvatarItemRepository extends ChangeNotifier {
     }
   }
 
-  Future<void> updateEquippedMergedModelLocally() async {
+  Future<void> updateEquippedMergedModelLocally({UserAvatar? avatar}) async {
     try {
-      final equippedPaths = await getEquippedModelPaths();
-      final userColorInt = AuthRepository.instance.currentUser?.avatar?.color;
+      final userAvatar = avatar ?? AuthRepository.instance.currentUser?.avatar;
+      final equippedPaths = await getEquippedModelPaths(avatar: userAvatar);
+      final userColorInt = userAvatar?.color;
       final baseColor = userColorInt != null ? Color(userColorInt) : null;
       await saveMergedModelLocally(equippedPaths, baseColor: baseColor);
     } catch (e) {

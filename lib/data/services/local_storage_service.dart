@@ -31,6 +31,7 @@ class LocalStorageService {
   static const String _hasSeenTutorialKey = 'colonia_has_seen_tutorial';
 
   static const String _mergedModelFileName = 'user_avatar_puck.glb';
+  static const String _mergedModelPathKey = 'colonia_merged_model_path';
 
 
   LocalStorageService({FlutterSecureStorage? secureStorage})
@@ -87,12 +88,19 @@ class LocalStorageService {
     await _secureStorage.delete(key: _activityKey);
     await _secureStorage.delete(key: _inventoryKey);
     await _secureStorage.delete(key: _mapTerritoriesKey);
+    await _secureStorage.delete(key: _mergedModelPathKey);
 
     try {
       final appDir = await getApplicationDocumentsDirectory();
-      final customPuckFile = File('${appDir.path}/$_mergedModelFileName');
-      if (await customPuckFile.exists()) {
-        await customPuckFile.delete();
+      final dir = Directory(appDir.path);
+      final files = dir.listSync();
+      for (final f in files) {
+        if (f is File) {
+          final name = f.path.split('/').last;
+          if (name.startsWith('user_avatar_puck') && name.endsWith('.glb')) {
+            await f.delete();
+          }
+        }
       }
     } catch (e) {
       debugPrint('LocalStorageService: Error deleting merged model on clearSession: $e');
@@ -165,7 +173,9 @@ class LocalStorageService {
       }
     }
     final appDir = await getApplicationDocumentsDirectory();
-    final mergedPuckPath = '${appDir.path}/$_mergedModelFileName';
+    final timestamp = DateTime.now().millisecondsSinceEpoch;
+    final newFileName = 'user_avatar_puck_$timestamp.glb';
+    final mergedPuckPath = '${appDir.path}/$newFileName';
 
     List<double>? baseColorFactor;
     if (baseColor != null) {
@@ -177,26 +187,51 @@ class LocalStorageService {
       outputPath: mergedPuckPath,
       baseColorFactor: baseColorFactor,
     );
+
+    await _secureStorage.write(key: _mergedModelPathKey, value: mergedPuckPath);
+
+    try {
+      final dir = Directory(appDir.path);
+      final files = dir.listSync();
+      for (final f in files) {
+        if (f is File) {
+          final name = f.path.split('/').last;
+          if (name.startsWith('user_avatar_puck') && name.endsWith('.glb') && f.path != mergedPuckPath) {
+            await f.delete();
+          }
+        }
+      }
+    } catch (e) {
+      debugPrint('LocalStorageService: Error cleaning up old puck files: $e');
+    }
   }
 
   Future<String?> getMergedModelPathOrDefault() async {
-    final appDir = await getApplicationDocumentsDirectory();
-    final customPuckFile = File('${appDir.path}/$_mergedModelFileName');
-
-    if (!await customPuckFile.exists()) {
-      try {
-        final savedUser = await user;
-        final colorInt = savedUser?.avatar?.color;
-        final color = colorInt != null ? Color(colorInt) : null;
-        await saveMergedModelLocally([], baseColor: color);
-      } catch (e) {
-        debugPrint('LocalStorageService: Failed auto-generating puck model: $e');
+    try {
+      final savedPath = await _secureStorage.read(key: _mergedModelPathKey);
+      if (savedPath != null && savedPath.isNotEmpty) {
+        final puckFile = File(savedPath);
+        if (await puckFile.exists()) {
+          return 'file://${puckFile.path}';
+        }
       }
+
+      final savedUser = await user;
+      final colorInt = savedUser?.avatar?.color;
+      final color = colorInt != null ? Color(colorInt) : null;
+      await saveMergedModelLocally([], baseColor: color);
+
+      final newSavedPath = await _secureStorage.read(key: _mergedModelPathKey);
+      if (newSavedPath != null && newSavedPath.isNotEmpty) {
+        final puckFile = File(newSavedPath);
+        if (await puckFile.exists()) {
+          return 'file://${puckFile.path}';
+        }
+      }
+    } catch (e) {
+      debugPrint('LocalStorageService: Failed getting or generating puck model: $e');
     }
 
-    if (await customPuckFile.exists()) {
-      return 'file://${customPuckFile.path}';
-    }
     return 'asset://${GameConfig.baseModelPath}';
   }
 

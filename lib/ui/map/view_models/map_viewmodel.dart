@@ -65,15 +65,6 @@ class MapViewModel extends ChangeNotifier {
   Future<void> stopFollowingUser() async {
     _isFollowingUser = false;
     _viewport = null;
-    if (_mapboxMap != null) {
-      try {
-        await _mapboxMap!.location.updateSettings(
-          LocationComponentSettings(puckBearingEnabled: false),
-        );
-      } catch (e) {
-        debugPrint("MapViewModel: Error updating location settings on stopFollowing: $e");
-      }
-    }
     notifyListeners();
   }
 
@@ -119,6 +110,7 @@ class MapViewModel extends ChangeNotifier {
     _trackingRepository.addListener(_onTrackingDataChanged);
     _territoryRepository.addListener(_onTerritoriesChanged);
     _challengeRepository.addListener(notifyListeners);
+    AuthRepository.instance.addListener(_onAuthChanged);
     _lastActivityState = _trackingRepository.isActivityActive;
     _territoryRepository.fetchAllTerritories();
     _boostRepository.getAvailableBoosts();
@@ -137,8 +129,19 @@ class MapViewModel extends ChangeNotifier {
   bool _didSync = false;
   bool get didSync => _didSync;
 
+  int _avatarVersion = 0;
+  int get avatarVersion => _avatarVersion;
+
   void clearSyncMessage() {
     _didSync = false;
+    notifyListeners();
+  }
+
+  void _onAuthChanged() {
+    _avatarVersion++;
+    if (_mapboxMap != null && _isLocationPermissionGranted) {
+      _enableLocationComponent();
+    }
     notifyListeners();
   }
 
@@ -234,6 +237,7 @@ class MapViewModel extends ChangeNotifier {
   }
 
   Future<void> reloadMapData() async {
+    _avatarVersion++;
     try {
       final result = await InternetAddress.lookup('google.com').timeout(const Duration(seconds: 3));
       _isOffline = !(result.isNotEmpty && result[0].rawAddress.isNotEmpty);
@@ -247,7 +251,11 @@ class MapViewModel extends ChangeNotifier {
     await fetchActiveChallenges();
     _lastH3Indexes = {};
     await _updateH3Grid();
-    await centerOnUser();
+    if (_isLocationPermissionGranted) {
+      await _enableLocationComponent();
+    } else {
+      await centerOnUser();
+    }
   }
 
   void _onTerritoriesChanged() {
@@ -361,9 +369,7 @@ class MapViewModel extends ChangeNotifier {
             modelScale: [1, 1, 1],
             modelScaleMode: ModelScaleMode.MAP,
             modelEmissiveStrength: 1.0,
-            modelReceiveShadows: true
-
-            //modelOpacity: 0.5,
+            modelReceiveShadows: true,
           ),
         ),
       ),
@@ -384,15 +390,6 @@ class MapViewModel extends ChangeNotifier {
     if (pos == null) return;
     
     if (_mapboxMap != null) {
-      try {
-        await _mapboxMap!.location.updateSettings(
-          LocationComponentSettings(
-            puckBearingEnabled: true,
-            puckBearing: PuckBearing.HEADING,
-          ),
-        );
-      } catch (_) {}
-
       await _mapboxMap!.setCamera(CameraOptions(center: pos, zoom: defaultInitialZoom, pitch: 0.0));
     }
 
@@ -688,6 +685,7 @@ class MapViewModel extends ChangeNotifier {
     _trackingRepository.removeListener(_onTrackingDataChanged);
     _territoryRepository.removeListener(_onTerritoriesChanged);
     _challengeRepository.removeListener(notifyListeners);
+    AuthRepository.instance.removeListener(_onAuthChanged);
     super.dispose();
   }
 }

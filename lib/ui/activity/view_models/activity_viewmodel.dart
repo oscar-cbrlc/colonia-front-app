@@ -69,15 +69,6 @@ class ActivityViewModel extends ChangeNotifier with WidgetsBindingObserver {
   Future<void> stopFollowingUser() async {
     _isFollowingUser = false;
     _viewport = null;
-    if (_mapboxMap != null) {
-      try {
-        await _mapboxMap!.location.updateSettings(
-          LocationComponentSettings(puckBearingEnabled: false),
-        );
-      } catch (e) {
-        debugPrint("ActivityViewModel: Error updating location settings on stopFollowing: $e");
-      }
-    }
     notifyListeners();
   }
 
@@ -437,15 +428,6 @@ class ActivityViewModel extends ChangeNotifier with WidgetsBindingObserver {
     if (pos == null) return;
     
     if (_mapboxMap != null) {
-      try {
-        await _mapboxMap!.location.updateSettings(
-          LocationComponentSettings(
-            puckBearingEnabled: true,
-            puckBearing: PuckBearing.HEADING,
-          ),
-        );
-      } catch (_) {}
-
       await _mapboxMap!.setCamera(CameraOptions(center: pos, zoom: defaultInitialZoom, pitch: 60.0));
     }
 
