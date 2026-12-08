@@ -144,12 +144,12 @@ class MemberCard extends StatelessWidget {
                   Icon(Icons.stars, color: Colors.amber.withAlpha(200), size: 12),
                   const SizedBox(width: 4),
                   Text(
-                    'Lvl ${member.level}',
+                    'Lvl ${member.levelFormatted}',
                     style: const TextStyle(color: Colors.white70, fontSize: 11, fontWeight: FontWeight.bold),
                   ),
                   const SizedBox(width: 6),
                   Text(
-                    '•  ${member.xp} XP',
+                    '•  ${member.xpFormatted} XP',
                     style: const TextStyle(color: Colors.white54, fontSize: 11),
                   ),
                 ],

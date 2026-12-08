@@ -1,4 +1,5 @@
 import 'package:colonia_front_app/domain/models/user.dart';
+import 'package:colonia_front_app/utils/number_formatter.dart';
 import 'package:freezed_annotation/freezed_annotation.dart';
 
 part 'team.freezed.dart';
@@ -34,16 +35,20 @@ abstract class TeamStats with _$TeamStats {
 
 @freezed
 abstract class TeamMemberSummary with _$TeamMemberSummary {
+  const TeamMemberSummary._();
   const factory TeamMemberSummary({
     @JsonKey(name: 'user_id') required int userId,
     @JsonKey(name: 'user_name') required String userName,
     @JsonKey(name: 'user_thumbnail') String? userThumbnail,
     @JsonKey(name: 'team_role') required String role,
     @JsonKey(name: 'avatar') UserAvatar? avatar,
-    @JsonKey(name: 'stats_level') @Default(0) int level,
-    @JsonKey(name: 'stats_xp') @Default(0) int xp,
+    @JsonKey(name: 'user_level') @Default(0) int level,
+    @JsonKey(name: 'user_xp') @Default(0) int xp,
   }) = _TeamMemberSummary;
 
   factory TeamMemberSummary.fromJson(Map<String, dynamic> json) =>
       _$TeamMemberSummaryFromJson(json);
+
+  String get levelFormatted => formatNumber(level);
+  String get xpFormatted => formatNumber(xp);
 }

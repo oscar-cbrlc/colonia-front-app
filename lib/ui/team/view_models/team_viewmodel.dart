@@ -58,6 +58,8 @@ class TeamViewModel extends ChangeNotifier {
           userName: user.username,
           userThumbnail: user.avatar?.thumbnailUrl ?? "",
           role: user.team?.role ?? "member",
+          level: user.stats?.level ?? 0,
+          xp: user.stats?.xp ?? 0,
         ));
       }
     }
