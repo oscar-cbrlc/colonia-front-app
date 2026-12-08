@@ -478,11 +478,12 @@
         }
     },
 
-    "myTrainings": "MY TRAININGS",
-    "myTrainingsSubtitle": "History of completed workouts and territory impacts",
-    "noTrainingsYet": "No trainings recorded yet",
+    "myTrainings": "MY EXCURSIONS",
+    "excursions": "Excursions",
+    "myTrainingsSubtitle": "History of completed excursions and territory impacts",
+    "noTrainingsYet": "No excursions recorded yet",
     "noTrainingsYetDescription": "Complete a workout to view your history and stats here.",
-    "trainingsUnavailableOffline": "Trainings are unavailable while offline",
+    "trainingsUnavailableOffline": "Excursions are unavailable while offline",
     "boostUsed": "BOOST USED",
     "activities": "ACTIVITIES",
 
@@ -1757,5 +1758,20 @@
     "@challengesUnavailableOffline": {},
 
     "loadingMap": "LOADING MAP...",
-    "@loadingMap": {}
+    "@loadingMap": {},
+
+    "thisWeek": "THIS WEEK",
+    "@thisWeek": {},
+
+    "lastWeek": "LAST WEEK",
+    "@lastWeek": {},
+
+    "week": "WEEK",
+    "@week": {},
+
+    "fee": "Fee",
+    "@fee": {},
+
+    "weeklyActivityChart": "MINUTES OF ACTIVITY",
+    "@weeklyActivityChart": {}
 }

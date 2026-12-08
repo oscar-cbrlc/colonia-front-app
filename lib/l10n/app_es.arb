@@ -478,11 +478,12 @@
         }
     },
 
-    "myTrainings": "MIS ENTRENAMIENTOS",
-    "myTrainingsSubtitle": "Historial de entrenamientos y estadísticas de territorio",
-    "noTrainingsYet": "No hay entrenamientos registrados aún",
-    "noTrainingsYetDescription": "Completa un entrenamiento para ver tu historial y estadísticas aquí.",
-    "trainingsUnavailableOffline": "Los entrenamientos no están disponibles sin conexión",
+    "myTrainings": "MIS EXCURSIONES",
+    "excursions": "Excursiones",
+    "myTrainingsSubtitle": "Historial de excursiones y estadísticas de territorio",
+    "noTrainingsYet": "No hay excursiones registradas aún",
+    "noTrainingsYetDescription": "Completa una excursión para ver tu historial y estadísticas aquí.",
+    "trainingsUnavailableOffline": "Las excursiones no están disponibles sin conexión",
     "boostUsed": "POTENCIADOR USADO",
     "activities": "ACTIVIDADES",
 
@@ -1759,5 +1760,20 @@
     "@challengesUnavailableOffline": {},
 
     "loadingMap": "CARGANDO MAPA...",
-    "@loadingMap": {}
+    "@loadingMap": {},
+
+    "thisWeek": "ESTA SEMANA",
+    "@thisWeek": {},
+
+    "lastWeek": "SEMANA ANTERIOR",
+    "@lastWeek": {},
+
+    "week": "SEMANA",
+    "@week": {},
+
+    "fee": "Cuota",
+    "@recommendedDailyMin": {},
+
+    "weeklyActivityChart": "MINUTOS DE ACTIVIDAD",
+    "@weeklyActivityChart": {}
 }

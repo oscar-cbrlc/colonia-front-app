@@ -570,22 +570,25 @@ class AppLocalizationsEs extends AppLocalizations {
   }
 
   @override
-  String get myTrainings => 'MIS ENTRENAMIENTOS';
+  String get myTrainings => 'MIS EXCURSIONES';
+
+  @override
+  String get excursions => 'Excursiones';
 
   @override
   String get myTrainingsSubtitle =>
-      'Historial de entrenamientos y estadísticas de territorio';
+      'Historial de excursiones y estadísticas de territorio';
 
   @override
-  String get noTrainingsYet => 'No hay entrenamientos registrados aún';
+  String get noTrainingsYet => 'No hay excursiones registradas aún';
 
   @override
   String get noTrainingsYetDescription =>
-      'Completa un entrenamiento para ver tu historial y estadísticas aquí.';
+      'Completa una excursión para ver tu historial y estadísticas aquí.';
 
   @override
   String get trainingsUnavailableOffline =>
-      'Los entrenamientos no están disponibles sin conexión';
+      'Las excursiones no están disponibles sin conexión';
 
   @override
   String get boostUsed => 'POTENCIADOR USADO';
@@ -1716,4 +1719,19 @@ class AppLocalizationsEs extends AppLocalizations {
 
   @override
   String get loadingMap => 'CARGANDO MAPA...';
+
+  @override
+  String get thisWeek => 'ESTA SEMANA';
+
+  @override
+  String get lastWeek => 'SEMANA ANTERIOR';
+
+  @override
+  String get week => 'SEMANA';
+
+  @override
+  String get fee => 'Cuota';
+
+  @override
+  String get weeklyActivityChart => 'MINUTOS DE ACTIVIDAD';
 }

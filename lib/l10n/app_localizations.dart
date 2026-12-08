@@ -1151,31 +1151,37 @@ abstract class AppLocalizations {
   /// No description provided for @myTrainings.
   ///
   /// In es, this message translates to:
-  /// **'MIS ENTRENAMIENTOS'**
+  /// **'MIS EXCURSIONES'**
   String get myTrainings;
+
+  /// No description provided for @excursions.
+  ///
+  /// In es, this message translates to:
+  /// **'Excursiones'**
+  String get excursions;
 
   /// No description provided for @myTrainingsSubtitle.
   ///
   /// In es, this message translates to:
-  /// **'Historial de entrenamientos y estadísticas de territorio'**
+  /// **'Historial de excursiones y estadísticas de territorio'**
   String get myTrainingsSubtitle;
 
   /// No description provided for @noTrainingsYet.
   ///
   /// In es, this message translates to:
-  /// **'No hay entrenamientos registrados aún'**
+  /// **'No hay excursiones registradas aún'**
   String get noTrainingsYet;
 
   /// No description provided for @noTrainingsYetDescription.
   ///
   /// In es, this message translates to:
-  /// **'Completa un entrenamiento para ver tu historial y estadísticas aquí.'**
+  /// **'Completa una excursión para ver tu historial y estadísticas aquí.'**
   String get noTrainingsYetDescription;
 
   /// No description provided for @trainingsUnavailableOffline.
   ///
   /// In es, this message translates to:
-  /// **'Los entrenamientos no están disponibles sin conexión'**
+  /// **'Las excursiones no están disponibles sin conexión'**
   String get trainingsUnavailableOffline;
 
   /// No description provided for @boostUsed.
@@ -3239,6 +3245,36 @@ abstract class AppLocalizations {
   /// In es, this message translates to:
   /// **'CARGANDO MAPA...'**
   String get loadingMap;
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'ESTA SEMANA'**
+  String get thisWeek;
+
+  /// No description provided for @lastWeek.
+  ///
+  /// In es, this message translates to:
+  /// **'SEMANA ANTERIOR'**
+  String get lastWeek;
+
+  /// No description provided for @week.
+  ///
+  /// In es, this message translates to:
+  /// **'SEMANA'**
+  String get week;
+
+  /// No description provided for @fee.
+  ///
+  /// In es, this message translates to:
+  /// **'Cuota'**
+  String get fee;
+
+  /// No description provided for @weeklyActivityChart.
+  ///
+  /// In es, this message translates to:
+  /// **'MINUTOS DE ACTIVIDAD'**
+  String get weeklyActivityChart;
 }
 
 class _AppLocalizationsDelegate

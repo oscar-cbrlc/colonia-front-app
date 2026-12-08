@@ -565,14 +565,17 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String get myTrainings => 'MY TRAININGS';
+  String get myTrainings => 'MY EXCURSIONS';
+
+  @override
+  String get excursions => 'Excursions';
 
   @override
   String get myTrainingsSubtitle =>
-      'History of completed workouts and territory impacts';
+      'History of completed excursions and territory impacts';
 
   @override
-  String get noTrainingsYet => 'No trainings recorded yet';
+  String get noTrainingsYet => 'No excursions recorded yet';
 
   @override
   String get noTrainingsYetDescription =>
@@ -580,7 +583,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get trainingsUnavailableOffline =>
-      'Trainings are unavailable while offline';
+      'Excursions are unavailable while offline';
 
   @override
   String get boostUsed => 'BOOST USED';
@@ -1704,4 +1707,19 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get loadingMap => 'LOADING MAP...';
+
+  @override
+  String get thisWeek => 'THIS WEEK';
+
+  @override
+  String get lastWeek => 'LAST WEEK';
+
+  @override
+  String get week => 'WEEK';
+
+  @override
+  String get fee => 'Fee';
+
+  @override
+  String get weeklyActivityChart => 'MINUTES OF ACTIVITY';
 }
