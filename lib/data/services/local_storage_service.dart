@@ -86,6 +86,17 @@ class LocalStorageService {
     await _secureStorage.delete(key: _userKey);
     await _secureStorage.delete(key: _activityKey);
     await _secureStorage.delete(key: _inventoryKey);
+    await _secureStorage.delete(key: _mapTerritoriesKey);
+
+    try {
+      final appDir = await getApplicationDocumentsDirectory();
+      final customPuckFile = File('${appDir.path}/$_mergedModelFileName');
+      if (await customPuckFile.exists()) {
+        await customPuckFile.delete();
+      }
+    } catch (e) {
+      debugPrint('LocalStorageService: Error deleting merged model on clearSession: $e');
+    }
   }
 
   Future<List<PendingActivityImpact>> getPendingActivityImpacts() async {

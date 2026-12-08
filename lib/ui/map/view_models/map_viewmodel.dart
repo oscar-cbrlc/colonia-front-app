@@ -144,6 +144,7 @@ class MapViewModel extends ChangeNotifier {
 
   Future<void> checkModelsDownload(BuildContext context) async {
     final avatarRepo = Provider.of<AvatarItemRepository>(context, listen: false);
+    await avatarRepo.updateEquippedMergedModelLocally();
 
     bool isCheckingDialogOpen = true;
     showCheckingModelsUpdatesDialog(context: context).then((_) {
